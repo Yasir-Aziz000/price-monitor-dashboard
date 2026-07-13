@@ -1,10 +1,11 @@
+import random
 import re
 from datetime import datetime, timezone
 
 import requests
 from bs4 import BeautifulSoup
 
-from db import init_db, insert_snapshot
+from db import get_latest_prices, init_db, insert_snapshot
 
 BASE_URL = "http://books.toscrape.com/"
 CATALOGUE_PAGE = BASE_URL + "catalogue/page-1.html"
@@ -44,6 +45,22 @@ def run_scrape():
     products = scrape_catalogue_page()
     insert_snapshot(products)
     return products
+
+
+def simulate_price_change():
+    """DEMO ONLY — not a real scrape. Takes the latest known prices and applies a
+    random +/-10% shift so the alert system and trend chart have something to show
+    without waiting on books.toscrape.com's static catalogue to change on its own.
+    """
+    init_db()
+    latest = get_latest_prices()
+    now = datetime.now(timezone.utc).isoformat()
+    rows = []
+    for product_url, title, price, in_stock, rating, _ in latest:
+        new_price = round(price * random.uniform(0.9, 1.1), 2)
+        rows.append((product_url, title, new_price, in_stock, rating, now))
+    insert_snapshot(rows)
+    return rows
 
 
 if __name__ == "__main__":

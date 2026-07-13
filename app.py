@@ -5,7 +5,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from db import count_snapshots, get_all_products, get_latest_prices, get_previous_price, get_price_history, init_db
-from scraper import run_scrape
+from scraper import run_scrape, simulate_price_change
 
 st.set_page_config(page_title="Price Monitor Dashboard", page_icon="📈", layout="wide")
 
@@ -61,6 +61,18 @@ with st.sidebar:
             scraped = run_scrape()
         st.success(f"Scraped {len(scraped)} products")
         st.rerun()
+
+    if latest:
+        if st.button("🧪 Simulate Price Change (Demo)", use_container_width=True):
+            with st.spinner("Simulating a price shift..."):
+                simulate_price_change()
+            st.success("Applied a simulated +/-10% price shift")
+            st.rerun()
+        st.caption(
+            "⚠️ Demo-only: perturbs the latest known prices by a random amount so the "
+            "alert system and trend chart have real movement to show, since the live "
+            "site's catalogue never actually changes. Does not touch real scraped data."
+        )
     st.markdown("---")
 
     st.markdown("**Filters**")
